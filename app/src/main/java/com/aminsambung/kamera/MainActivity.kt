@@ -77,8 +77,21 @@ class MainActivity : ComponentActivity() {
       addView(thumb, lp(dp(56), dp(56), Gravity.START or Gravity.CENTER_VERTICAL))
       addView(shutter, lp(dp(78), dp(78), Gravity.CENTER))
       addView(flip, lp(dp(56), dp(56), Gravity.END or Gravity.CENTER_VERTICAL)) }
-    val panel = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(24), 0, dp(24), dp(40))
-      listOf(info, ev, zooms, HorizontalScrollView(context).apply { addView(pro) }, modes, bottom).forEach { addView(it) } }
+
+    // --- PERBAIKAN: buat HorizontalScrollView terpisah & panggil addView satu per satu ---
+    val proScroll = HorizontalScrollView(this).apply { addView(pro) }
+    val panel = LinearLayout(this).apply {
+      orientation = LinearLayout.VERTICAL
+      setPadding(dp(24), 0, dp(24), dp(40))
+      addView(info)
+      addView(ev)
+      addView(zooms)
+      addView(proScroll)
+      addView(modes)
+      addView(bottom)
+    }
+    // -----------------------------------------------------------------------------------
+
     setContentView(FrameLayout(this).apply {
       addView(pv, lp(-1, -1)); addView(over, lp(-1, -1))
       addView(top.apply { setPadding(0, dp(36), 0, 0) }, lp(g = Gravity.TOP))
@@ -401,4 +414,4 @@ class MainActivity : ComponentActivity() {
   }
 
   override fun onDestroy() { super.onDestroy(); h.removeCallbacksAndMessages(null); bg.shutdown(); sound.release() }
-}
+                      }
