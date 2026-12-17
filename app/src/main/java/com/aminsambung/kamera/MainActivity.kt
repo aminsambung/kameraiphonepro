@@ -1,4 +1,5 @@
 package com.aminsambung.kamera
+
 import android.Manifest
 import android.app.AlertDialog
 import android.content.*
@@ -73,29 +74,33 @@ class MainActivity : ComponentActivity() {
     thumb = ImageView(this).apply { background = circle(0xFF333333.toInt()); clipToOutline = true; scaleType = ImageView.ScaleType.CENTER_CROP
       setOnClickListener { lastUri?.let { u -> runCatching { startActivity(Intent(Intent.ACTION_VIEW, u).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)) } } } }
     val flip = label("⟲", W, 28f) { if (idle()) { front = !front; bind() } }.apply { background = circle(0xFF333333.toInt()) }
-    val bottom = FrameLayout(this).apply {
-      addView(thumb, lp(dp(56), dp(56), Gravity.START or Gravity.CENTER_VERTICAL))
-      addView(shutter, lp(dp(78), dp(78), Gravity.CENTER))
-      addView(flip, lp(dp(56), dp(56), Gravity.END or Gravity.CENTER_VERTICAL)) }
 
-    // --- PERBAIKAN: buat HorizontalScrollView terpisah & panggil addView satu per satu ---
-    val proScroll = HorizontalScrollView(this).apply { addView(pro) }
-    val panel = LinearLayout(this).apply {
-      orientation = LinearLayout.VERTICAL
-      setPadding(dp(24), 0, dp(24), dp(40))
-      addView(info)
-      addView(ev)
-      addView(zooms)
-      addView(proScroll)
-      addView(modes)
-      addView(bottom)
-    }
-    // -----------------------------------------------------------------------------------
+    val bottom = FrameLayout(this)
+    bottom.addView(thumb, lp(dp(56), dp(56), Gravity.START or Gravity.CENTER_VERTICAL))
+    bottom.addView(shutter, lp(dp(78), dp(78), Gravity.CENTER))
+    bottom.addView(flip, lp(dp(56), dp(56), Gravity.END or Gravity.CENTER_VERTICAL))
 
-    setContentView(FrameLayout(this).apply {
-      addView(pv, lp(-1, -1)); addView(over, lp(-1, -1))
-      addView(top.apply { setPadding(0, dp(36), 0, 0) }, lp(g = Gravity.TOP))
-      addView(panel, lp(g = Gravity.BOTTOM)) })
+    val proScroll = HorizontalScrollView(this)
+    proScroll.addView(pro)
+
+    val panel = LinearLayout(this)
+    panel.orientation = LinearLayout.VERTICAL
+    panel.setPadding(dp(24), 0, dp(24), dp(40))
+    panel.addView(info)
+    panel.addView(ev)
+    panel.addView(zooms)
+    panel.addView(proScroll)
+    panel.addView(modes)
+    panel.addView(bottom)
+
+    val root = FrameLayout(this)
+    root.addView(pv, lp(-1, -1))
+    root.addView(over, lp(-1, -1))
+    top.setPadding(0, dp(36), 0, 0)
+    root.addView(top, lp(g = Gravity.TOP))
+    root.addView(panel, lp(g = Gravity.BOTTOM))
+    setContentView(root)
+
     val pinch = ScaleGestureDetector(this, object : ScaleGestureDetector.SimpleOnScaleGestureListener() {
       override fun onScale(d: ScaleGestureDetector): Boolean { val c = cam ?: return true; val z = c.cameraInfo.zoomState.value ?: return true; c.cameraControl.setZoomRatio(z.zoomRatio * d.scaleFactor); return true } })
     pv.setOnTouchListener { _, e -> pinch.onTouchEvent(e)
